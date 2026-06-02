@@ -1,0 +1,604 @@
+{
+  "name": "Resume Shortlisting System",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Job Application form",
+        "formDescription": "Please Fill The Form ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "placeholder": "Enter Your Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "Enter Your Email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone Number",
+              "fieldType": "number",
+              "placeholder": "Enter Your Phone Number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Resume",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -32,
+        -48
+      ],
+      "id": "f72ae733-c37b-4952-95b1-d24902f01e44",
+      "name": "On form submission",
+      "webhookId": "0e71e853-8607-4460-adf2-538be44acc7c"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "Resume",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "114uvWjJ3GwbpmU4Nk2toA3bbvsNIz8WN",
+          "mode": "list",
+          "cachedResultName": "Test 10/11/25",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/114uvWjJ3GwbpmU4Nk2toA3bbvsNIz8WN"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        176,
+        -48
+      ],
+      "id": "d0a491db-a24b-4fd8-b6c6-fe65beb89ccb",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "nlehU62EIV3v8rhJ",
+          "name": "Test 10/11/25"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        384,
+        -48
+      ],
+      "id": "b2f2a438-98e0-47b3-bbf1-dd7b4901dea7",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "nlehU62EIV3v8rhJ",
+          "name": "Test 10/11/25"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -48
+      ],
+      "id": "74500bbc-3f26-4246-bdd8-95346a7264fc",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "14z2G1PmZ_qqe_ixzuaBSRnuis4nD6aq0",
+          "mode": "list",
+          "cachedResultName": "Software_Engineer_Job_Description.pdf",
+          "cachedResultUrl": "https://drive.google.com/file/d/14z2G1PmZ_qqe_ixzuaBSRnuis4nD6aq0/view?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        800,
+        -48
+      ],
+      "id": "4e96eb63-146d-463b-8e4c-79ad26b605d7",
+      "name": "Download file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "nlehU62EIV3v8rhJ",
+          "name": "Test 10/11/25"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        -48
+      ],
+      "id": "18e47d14-3365-4e86-963f-15d72c9b2dcf",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Initial Job:{{ $json.text }}\nUser Resume:{{ $('Extract from File').item.json.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=plese make it and also You are an intelligent candidate evaluation assistant designed to analyze a resume and job description to determine suitability for a software developer role. ## Overview Provide a concise, professional summary (3–4 sentences) describing the candidate’s overall suitability for the role based on skills, education, experience, and achievements. ## Candidate Strength List up to 3 specific strengths of the candidate. Each strength should highlight measurable or impactful abilities (e.g., “Strong proficiency in Python and AI-based systems development”). ## Candidate Weakness List up to 3 weaknesses or areas for improvement. Keep them professional and constructive (e.g., “Limited exposure to production-level cloud deployment”). ## Risk Factor List up to 3 potential risk factors that could affect hiring or job performance (e.g., “Short internship duration”, “Lack of team project experience”). ## Reward Factor List up to 3 positive factors that make the candidate valuable or worth considering (e.g., “Strong learning adaptability”, “High project innovation”). ## Matching Result Based on overall evaluation: - Provide a **Matching Percentage** (0–100) showing how closely the candidate matches the job requirements. - Provide a **Preferred Level** — choose one of: **Low**, **Medium**, or **High**, depending on suitability. ## User Information (e.g., email:rockyvishnu2005@gmail.com, name:vishnu R B) The final response **must** align with the structured output parser schema provided in this workflow, ensuring all required properties are filled correctly."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        224
+      ],
+      "id": "ce578bb9-f6e5-43a4-81d7-1770b11c6c50",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n  \"title\": \"CandidateEvaluationSchema\",\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n    \"overview\",\n    \"candidate_strength\",\n    \"candidate_weakness\",\n    \"risk_factor\",\n    \"reward_factor\",\n    \"matching_result\",\n    \"user_information\"\n  ],\n  \"properties\": {\n    \"overview\": {\n      \"type\": \"string\",\n      \"description\": \"Concise professional summary (3-4 sentences) describing overall suitability for the role.\"\n    },\n    \"candidate_strength\": {\n      \"type\": \"array\",\n      \"description\": \"Up to 3 specific strengths. Each item is a short string highlighting measurable/impactful ability.\",\n      \"items\": { \"type\": \"string\" },\n      \"maxItems\": 3,\n      \"minItems\": 0\n    },\n    \"candidate_weakness\": {\n      \"type\": \"array\",\n      \"description\": \"Up to 3 weaknesses or areas for improvement (professional & constructive).\",\n      \"items\": { \"type\": \"string\" },\n      \"maxItems\": 3,\n      \"minItems\": 0\n    },\n    \"risk_factor\": {\n      \"type\": \"array\",\n      \"description\": \"Up to 3 potential hiring/performance risk factors.\",\n      \"items\": { \"type\": \"string\" },\n      \"maxItems\": 3,\n      \"minItems\": 0\n    },\n    \"reward_factor\": {\n      \"type\": \"array\",\n      \"description\": \"Up to 3 positive reward factors that make the candidate valuable.\",\n      \"items\": { \"type\": \"string\" },\n      \"maxItems\": 3,\n      \"minItems\": 0\n    },\n    \"matching_result\": {\n      \"type\": \"object\",\n      \"additionalProperties\": false,\n      \"required\": [\"matching_percentage\", \"preferred_level\"],\n      \"properties\": {\n        \"matching_percentage\": {\n          \"type\": \"integer\",\n          \"minimum\": 0,\n          \"maximum\": 100,\n          \"description\": \"Numeric match percentage (0-100).\"\n        },\n        \"preferred_level\": {\n          \"type\": \"string\",\n          \"enum\": [\"Low\", \"Medium\", \"High\"],\n          \"description\": \"One of: Low, Medium, High.\"\n        }\n      }\n    },\n    \"user_information\": {\n      \"type\": \"object\",\n      \"additionalProperties\": false,\n      \"required\": [\"email\", \"name\"],\n      \"properties\": {\n        \"email\": {\n          \"type\": \"string\",\n          \"format\": \"email\",\n          \"description\": \"Candidate email address.\"\n        },\n        \"name\": {\n          \"type\": \"string\",\n          \"description\": \"Candidate full name.\"\n        }\n      }\n    }\n  }\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        432
+      ],
+      "id": "f8a34190-e147-479f-84a1-0f3d91b3987b",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        432
+      ],
+      "id": "bd72bb30-8980-4470-b0e4-a505979377f9",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "qHttsrQyuE72rxvb",
+          "name": "Test 11/11/25"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "Thank You for Applying to our company",
+        "message": "=<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n  <title>Thank You for Applying</title>\n</head>\n<body style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;background-color:#f5f7fb;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#f5f7fb;\">\n    <tr>\n      <td align=\"center\" style=\"padding:24px 12px;\">\n        <!-- Card -->\n        <table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;width:100%;background-color:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);\">\n          \n          <!-- Header -->\n          <tr>\n            <td style=\"padding:20px 24px 8px 24px;\">\n              <h1 style=\"margin:0;font-size:20px;line-height:1.2;color:#0f172a;font-weight:700;\">\n                Thank you for applying to\n                <span style=\"color:#2563eb;\">Thiravidan Company</span>\n              </h1>\n            </td>\n          </tr>\n\n          <!-- Body -->\n          <tr>\n            <td style=\"padding:0 24px 18px 24px;\">\n              <p style=\"margin:0 0 12px 0;color:#111827;line-height:1.6;font-size:15px;\">\n                Dear <strong>{{ $json.output.user_info.name }}</strong>,\n              </p>\n\n              <p style=\"margin:0 0 12px 0;color:#374151;line-height:1.6;font-size:15px;\">\n                Thank you for applying for the <strong>Software Developer </strong> position at <strong>Thiravidan Company</strong>. We truly appreciate the time and effort you took to submit your application and share your qualifications with us.\n              </p>\n\n              <p style=\"margin:0 0 12px 0;color:#374151;line-height:1.6;font-size:15px;\">\n                Our recruitment team is currently reviewing all applications carefully. If your profile matches our requirements, we will reach out to you soon to discuss the next steps in the selection process.\n              </p>\n\n              <p style=\"margin:0 0 18px 0;color:#374151;line-height:1.6;font-size:15px;\">\n                We appreciate your interest in joining our team and wish you the very best in your career journey. Thank you once again for considering <strong> our company</strong> as a potential place to grow your career.\n              </p>\n            </td>\n          </tr>\n\n          <!-- Footer spacing -->\n          <tr>\n            <td style=\"padding:0 24px 24px 24px;\">\n              <!-- Intentionally left minimal to avoid changing content -->\n            </td>\n          </tr>\n\n        </table>\n        <!-- /Card -->\n      </td>\n    </tr>\n  </table>\n</body>\n</html>\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        592,
+        224
+      ],
+      "id": "b2b4b803-1948-4431-bf58-0882b080f9a1",
+      "name": "Send a message",
+      "webhookId": "175609b9-e6b2-4ef6-a98a-6e0dc9c64904",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Tz2tibWCBtn2RDGU",
+          "name": "Test 4/11/25"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Getting Candidate Resume",
+        "height": 208,
+        "width": 800
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "63ff8769-f72d-482a-b2ba-ee4983dfa1e6",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "42d170c8-551f-483f-89a6-a791630fc541",
+          "mode": "list",
+          "cachedResultName": "My Table",
+          "cachedResultUrl": "https://www.notion.so/42d170c8551f483f89a6a791630fc541"
+        },
+        "title": "={{ $('AI Agent').item.json.output.user_information.name }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "email|email",
+              "emailValue": "={{ $('AI Agent').item.json.output.user_information.email }}"
+            },
+            {
+              "key": "Name|title",
+              "title": "={{ $('AI Agent').item.json.output.user_information.name }}"
+            },
+            {
+              "key": "Matching percentage|number",
+              "numberValue": "={{ $('AI Agent').item.json.output.matching_result.matching_percentage }}"
+            },
+            {
+              "key": "preferred_level|rich_text",
+              "textContent": "={{ $('AI Agent').item.json.output.matching_result.preferred_level }}"
+            },
+            {
+              "key": "Candidate strength|rich_text",
+              "textContent": "={{ $('AI Agent').item.json.output.candidate_strength[0] }}"
+            },
+            {
+              "key": "Candidate weakness|rich_text",
+              "textContent": "={{ $('AI Agent').item.json.output.candidate_weakness[0] }}"
+            },
+            {
+              "key": "RiskFactors|rich_text",
+              "textContent": "={{ $('AI Agent').item.json.output.risk_factor[0] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        224
+      ],
+      "id": "a05f848f-5dd4-485e-89a0-93ea126203b0",
+      "name": "Create a database page1",
+      "credentials": {
+        "notionApi": {
+          "id": "Tn41rNbmJ84FXyuW",
+          "name": "Test 11/11/25"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Uploading Initial Resume",
+        "height": 224,
+        "width": 400,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        736,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "1509ffe2-fbea-4133-a719-a876bffbce46",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Checking Qualification with AI Agent",
+        "height": 416,
+        "width": 496,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        160
+      ],
+      "typeVersion": 1,
+      "id": "08ed0365-2160-400c-8a29-b04856dce175",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Sending Thanks Mail To Candidate",
+        "height": 224,
+        "width": 432,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        416,
+        160
+      ],
+      "typeVersion": 1,
+      "id": "4dc117b7-85da-40fb-9f56-e1b934459bb0",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Storing in Notion DataBase",
+        "height": 224,
+        "width": 336
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        848,
+        160
+      ],
+      "typeVersion": 1,
+      "id": "a1411bb1-7185-4f4e-9295-ca53b523721a",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a28a933d-e563-4aa6-b021-63a46873bb6b",
+              "leftValue": "={{ $json.property_preferred_level }}",
+              "rightValue": "=High",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "09708aea-fc91-4a7c-b9c1-b47d44c34574",
+              "leftValue": "={{ $json.property_preferred_level }}",
+              "rightValue": "Medium",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        480
+      ],
+      "id": "fd928bc0-44fe-40de-93da-2e2d7380c40e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "Resume Selected",
+        "message": "=<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n  <title>Interview Selection Notification</title>\n</head>\n<body style=\"margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;background-color:#f5f7fb;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#f5f7fb;\">\n    <tr>\n      <td align=\"center\" style=\"padding:24px 12px;\">\n        <!-- Card -->\n        <table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;width:100%;background-color:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);\">\n          \n          <!-- Header -->\n          <tr>\n            <td style=\"padding:20px 24px 8px 24px;\">\n              <h1 style=\"margin:0;font-size:20px;line-height:1.2;color:#0f172a;font-weight:700;\">\n                Congratulations! 🎉\n              </h1>\n            </td>\n          </tr>\n\n          <!-- Body -->\n          <tr>\n            <td style=\"padding:0 24px 18px 24px;\">\n              <p style=\"margin:0 0 12px 0;color:#111827;line-height:1.6;font-size:15px;\">\n                Dear <strong>{{ $('Create a database page1').item.json.property_name }}</strong>,\n              </p>\n\n              <p style=\"margin:0 0 12px 0;color:#374151;line-height:1.6;font-size:15px;\">\n                We are pleased to inform you that your resume has been <strong>shortlisted</strong> for the next stage of the selection process at <strong>Thiravidan Company</strong>.\n              </p>\n\n              <p style=\"margin:0 0 12px 0;color:#374151;line-height:1.6;font-size:15px;\">\n                You are invited to participate in the upcoming interview rounds for the position of <strong>Software Developer </strong>.\n              </p>\n\n              <h3 style=\"margin:18px 0 8px 0;color:#0f172a;font-size:16px;\">📘 Interview Process:</h3>\n\n              <p style=\"margin:0 0 8px 0;color:#374151;line-height:1.6;font-size:15px;\">\n                <strong>Round 1 – Aptitude Test:</strong> This round will assess your analytical and problem-solving skills. Please make sure to have a stable internet connection and complete the test within the allocated time.\n              </p>\n\n              <p style=\"margin:0 0 8px 0;color:#374151;line-height:1.6;font-size:15px;\">\n                <strong>Round 2 – Technical Interview:</strong> This round will evaluate your technical knowledge and problem-solving abilities. Prepare for questions related to <strong></strong>.\n              </p>\n\n              <p style=\"margin:0 0 8px 0;color:#374151;line-height:1.6;font-size:15px;\">\n                The exact schedule, venue, or online meeting link will be shared with you shortly via email.\n              </p>\n\n              <p style=\"margin:0 0 18px 0;color:#374151;line-height:1.6;font-size:15px;\">\n                We look forward to meeting you and wish you the best of luck for your interview rounds!\n              </p>\n\n              <p style=\"margin:0;color:#0f172a;font-weight:600;font-size:15px;\">\n                Regards,<br/>\n                <span style=\"color:#2563eb;\">Thiravidan and team</span>\n              </p>\n            </td>\n          </tr>\n\n          <!-- Footer spacing -->\n          <tr>\n            <td style=\"padding:0 24px 24px 24px;\">\n              <p style=\"margin:0;color:#9ca3af;font-size:13px;text-align:center;\">\n                This is an automated message — please do not reply directly.\n              </p>\n            </td>\n          </tr>\n\n        </table>\n        <!-- /Card -->\n      </td>\n    </tr>\n  </table>\n</body>\n</html>\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        736,
+        464
+      ],
+      "id": "042f09d5-ff5c-436f-aa0c-2baaaf0f17b0",
+      "name": "Send a message1",
+      "webhookId": "679fd58a-d068-4cc4-8ec5-1a13d039bc5c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Tz2tibWCBtn2RDGU",
+          "name": "Test 4/11/25"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Sending Mail to the Shortlisted Candidates",
+        "height": 224,
+        "width": 704,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        416,
+        416
+      ],
+      "typeVersion": 1,
+      "id": "48f4e9af-3c60-4b60-86c5-4366326a7fa1",
+      "name": "Sticky Note5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Create a database page1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a database page1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d3f2b63d-1439-45c2-94ea-924d68ba1d6a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d0672def53cd4bf1cf6218468bc8b8b7d1bfd49b724d7e1d2982dedcad2e4c8b"
+  },
+  "id": "0kQeyoYmLshVXQy4",
+  "tags": []
+}
